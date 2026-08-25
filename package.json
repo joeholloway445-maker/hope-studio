@@ -4,9 +4,12 @@
   "private": true,
   "description": "Content-authoring workspace for the HOPE companion — dialogue, persona, and scenario design tools.",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --require ts-node/register --test tests/store.test.ts tests/validate.test.ts"
   },
   "devDependencies": {
+    "@types/node": "^26.3.0",
+    "ts-node": "^10.9.2",
     "typescript": "^5.5.0"
   }
 }
