@@ -114,7 +114,38 @@ test("cycle with no terminal scene produces warning", () => {
 });
 
 // ---------------------------------------------------------------------------
-// F. Empty scenes edge case
+// F-extra. Terminal flag and cycle edge cases
+// ---------------------------------------------------------------------------
+
+test("scene with terminal:true and choices still counts as terminal", () => {
+  // terminal OR choices.length===0 — both satisfy, but test the flag path explicitly
+  const s1 = scene("s1", "sc1", [{ id: "c1", nextSceneId: "s2" }]);
+  const s2 = scene("s2", "sc1", [{ id: "c2", nextSceneId: "s1" }], true); // cycle but terminal=true
+  const result = validateScenario(scenario("s1", [s1, s2]));
+  assert.equal(result.ok, true);
+  assert.equal(result.warnings.filter((w) => w.includes("terminal") || w.includes("exit")).length, 0);
+});
+
+test("two-node mutual cycle with no terminal produces warning", () => {
+  const s1 = scene("s1", "sc1", [{ id: "c1", nextSceneId: "s2" }]);
+  const s2 = scene("s2", "sc1", [{ id: "c2", nextSceneId: "s1" }]);
+  const result = validateScenario(scenario("s1", [s1, s2]));
+  assert.equal(result.ok, true); // no errors
+  assert.ok(result.warnings.some((w) => w.includes("terminal") || w.includes("exit")));
+});
+
+test("diamond graph is valid (two paths converge at terminal)", () => {
+  const s1 = scene("s1", "sc1", [{ id: "c1", nextSceneId: "s2" }, { id: "c2", nextSceneId: "s3" }]);
+  const s2 = scene("s2", "sc1", [{ id: "c3", nextSceneId: "s4" }]);
+  const s3 = scene("s3", "sc1", [{ id: "c4", nextSceneId: "s4" }]);
+  const s4 = scene("s4", "sc1", [], true);
+  const result = validateScenario(scenario("s1", [s1, s2, s3, s4]));
+  assert.equal(result.ok, true);
+  assert.equal(result.warnings.length, 0);
+});
+
+// ---------------------------------------------------------------------------
+// G-extra. Empty scenes edge case
 // ---------------------------------------------------------------------------
 
 test("empty scenes array with bad entrySceneId produces error", () => {
@@ -124,7 +155,7 @@ test("empty scenes array with bad entrySceneId produces error", () => {
 });
 
 // ---------------------------------------------------------------------------
-// G. ValidationResult shape
+// H. ValidationResult shape
 // ---------------------------------------------------------------------------
 
 test("result always has ok, errors, and warnings", () => {
